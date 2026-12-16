@@ -1,0 +1,21 @@
+import {verifyReport,configFor} from './protocol.js';
+import {allocate} from './engine.js';
+const enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true});
+const b64=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const derive=async(password,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+export async function encryptBackup(state,password){if(typeof password!=='string'||password.length<12)throw Error('Use uma senha de pelo menos 12 caracteres.');const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await derive(password,salt),enc.encode(JSON.stringify(state))));return JSON.stringify({type:'PEC-BACKUP',version:1,salt:b64(salt),iv:b64(iv),data:b64(data)});}
+export async function decryptBackup(raw,password){if(typeof raw!=='string'||raw.length>20_000_000)throw Error('Backup excede o limite.');let o;try{o=JSON.parse(raw);if(o.type!=='PEC-BACKUP'||o.version!==1)throw Error();const salt=unb64(o.salt),iv=unb64(o.iv);if(salt.length!==16||iv.length!==12)throw Error();return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},await derive(password,salt),unb64(o.data))));}catch{throw Error('Backup inválido, adulterado ou senha incorreta.');}}
+const name=v=>typeof v==='string'&&v.trim()&&v.length<=150;
+const id=v=>typeof v==='string'&&/^[\w-]{1,100}$/.test(v);
+const distinct=(a)=>new Set(a.map(x=>x.id)).size===a.length;
+export async function validateBackup(s){
+ if(!s||!s.sim||!Array.isArray(s.elections)||s.elections.length>200)throw Error('Estrutura inválida.');
+ function contest(c){if(!c||!id(c.id)||!name(c.name)||!['arc','face'].includes(c.layout)||!Array.isArray(c.parties)||!c.parties.length||c.parties.length>300||!distinct(c.parties)||c.parties.some(p=>!id(p.id)||!name(p.name)||!/^#[a-f0-9]{6}$/i.test(p.color)))throw Error('Cargo inválido.');allocate(c.parties,c.seats,c.method,c.barrier);}
+ contest(s.sim);if(!distinct(s.elections))throw Error('Eleição repetida.');
+ for(const e of s.elections){if(!id(e.id)||!name(e.name)||typeof e.locked!=='boolean'||!Array.isArray(e.contests)||!e.contests.length||e.contests.length>50||!distinct(e.contests)||!Array.isArray(e.urns)||e.urns.length>1000||!distinct(e.urns)||!Array.isArray(e.reports)||(!e.locked&&(e.urns.length||e.reports.length)))throw Error('Eleição inválida.');e.contests.forEach(contest);for(const u of e.urns)configFor(e,u);let reconstructed={...e,reports:[]};for(const r of e.reports){if(!r.envelope)throw Error('Backup contém boletim sem envelope autenticado.');reconstructed=await verifyReport(reconstructed,r.envelope);}e.reports=reconstructed.reports;}
+ return s;
+}
+export function parseCsv(raw){if(typeof raw!=='string'||raw.length>200000)throw Error('CSV muito grande.');const lines=raw.replace(/^\uFEFF/,'').trim().split(/\r?\n/);const delimiter=lines[0].includes(';')?';':',';function split(line){let v='',a=[],q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'){if(q&&line[i+1]==='"'){v+='"';i++;}else q=!q;}else if(c===delimiter&&!q){a.push(v.trim());v='';}else v+=c;}if(q)throw Error('Aspas inválidas no CSV.');a.push(v.trim());return a;}const head=split(lines.shift()).map(x=>x.toLowerCase());if(head.join('|')!=='nome|sigla|cor|votos')throw Error('Cabeçalho esperado: nome;sigla;cor;votos');if(!lines.length||lines.length>300)throw Error('Importe de 1 a 300 opções.');return lines.map(l=>{const a=split(l);if(a.length!==4||!name(a[0])||a[1].length>24||!/^#[a-f0-9]{6}$/i.test(a[2])||!/^\d+$/.test(a[3])||!Number.isSafeInteger(Number(a[3])))throw Error('Linha CSV inválida.');return {id:crypto.randomUUID(),name:a[0],acronym:a[1],color:a[2],votes:Number(a[3])};});}
+export const csvCell=v=>{let s=String(v);if(/^[\s]*[=+@-]|^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
+export function csvResults(c,a){return '\uFEFF'+[['Cargo','Nome','Sigla','Cor','Votos','Vagas'],...a.map(p=>[c.name,p.name,p.acronym||'',p.color,p.votes,p.seats])].map(r=>r.map(csvCell).join(';')).join('\r\n');}

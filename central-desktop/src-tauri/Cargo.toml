@@ -1,0 +1,13 @@
+[package]
+name = "pec-eleitoral-central"
+version = "0.2.0"
+description = "PEC Eleitoral Central — ambiente experimental"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+rfd = "0.15"

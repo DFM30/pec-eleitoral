@@ -1,23 +1,16 @@
 # PEC Eleitoral
 
-Conjunto experimental de aplicações para simular sistemas eleitorais, configurar eleições e visualizar a distribuição de cadeiras.
+Simulador educacional experimental de sistemas eleitorais. Não homologado e inadequado para eleições reais ou vinculantes.
 
-**Estado:** pré-alpha (0.1.x). Código-fonte da versão mais recente ainda pendente de importação neste repositório.
+## Projetos recuperados
 
-## Arquitetura
-- **Central:** configuração de eleições, partidos, métodos de apuração e representação parlamentar em meia-lua ou disposição Westminster.
-- **Urna:** configuração por QR ou texto, votação local, encerramento e emissão de boletim agregado.
-- **Apuração:** módulo previsto para recepção e consolidação dos boletins.
+| Aplicação | Versão recuperada | Documentação |
+|---|---|---|
+| Central desktop (Windows/Ubuntu) | 0.2.0 | [Central](central-desktop/README.md) |
+| Urna Android/web | 0.1.0 pré-alpha | [Urna](urna-android/README.md) |
 
-## Tecnologias e conceitos
-Aplicações web/Android, JavaScript, Capacitor, Node.js, JDK 21 e Android SDK 35; integração offline por QR e protocolo experimental de integridade.
+A Central usa JavaScript, Vite e Tauri 2/Rust; a Urna utiliza JavaScript, Vite e Capacitor. Os pacotes preservam os testes e instruções originais. Não se presume compatibilidade integral entre versões nem validação em dispositivos. O módulo independente de apuração ainda não foi recuperado.
 
-## Desenvolvimento
-O catálogo de métodos inclui sistemas majoritários, proporcionais, distritais e preferenciais. A cobertura integral do catálogo, os testes em dispositivos e a validação formal dos algoritmos permanecem pendentes.
-
-Ambiente previsto: Node.js 22, npm, JDK 21 e Android SDK compatível com Capacitor. As instruções definitivas de build serão incluídas junto aos fontes.
-
-## Limites
-Projeto educacional, não homologado e inadequado para eleições oficiais ou vinculantes. Não possui garantias de segurança, auditoria ou integridade equivalentes a sistemas eleitorais oficiais.
+Não publique QR de configuração, chaves, backups ou dados reais. Utilize apenas cenários fictícios. Consulte a documentação de cada aplicativo para dependências, compilação e limitações.
 
 Autor: Davi Freire Machado.

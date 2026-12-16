@@ -1,0 +1,27 @@
+{
+  "name": "pec-eleitoral-central-desktop",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
+    "build": "vite build",
+    "test": "node --test",
+    "tauri": "tauri",
+    "windows:dev": "tauri dev",
+    "windows:build": "tauri build --target x86_64-pc-windows-msvc",
+    "linux:dev": "tauri dev",
+    "linux:build": "tauri build --bundles deb",
+    "linux:appimage": "tauri build --bundles appimage"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "@zxing/browser": "^0.1.5",
+    "jspdf": "^3.0.0",
+    "@tauri-apps/api": "^2.0.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0",
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

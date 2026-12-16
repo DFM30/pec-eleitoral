@@ -1,0 +1,56 @@
+
+> pec-eleitoral-urna@0.1.0 test
+> node --test
+
+TAP version 13
+# Subtest: configuração real v1 preserva ordem e ignora totais anteriores
+ok 1 - configuração real v1 preserva ordem e ignora totais anteriores
+  ---
+  duration_ms: 3.367174
+  type: 'test'
+  ...
+# Subtest: rejeita chave, método desconhecido, duplicação e carga excessiva
+ok 2 - rejeita chave, método desconhecido, duplicação e carga excessiva
+  ---
+  duration_ms: 0.549836
+  type: 'test'
+  ...
+# Subtest: voto limitado exige regra explícita
+ok 3 - voto limitado exige regra explícita
+  ---
+  duration_ms: 0.421894
+  type: 'test'
+  ...
+# Subtest: cédula inválida não altera totais
+ok 4 - cédula inválida não altera totais
+  ---
+  duration_ms: 0.501593
+  type: 'test'
+  ...
+# Subtest: contagem individual e branco; não registra histórico individual
+ok 5 - contagem individual e branco; não registra histórico individual
+  ---
+  duration_ms: 0.352569
+  type: 'test'
+  ...
+# Subtest: HMAC compatível com Central real, rejeição de duplicata e adulteração
+ok 6 - HMAC compatível com Central real, rejeição de duplicata e adulteração
+  ---
+  duration_ms: 14.621518
+  type: 'test'
+  ...
+# Subtest: modo autônomo não finge ser autorizado pela Central
+ok 7 - modo autônomo não finge ser autorizado pela Central
+  ---
+  duration_ms: 0.287091
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 138.055793

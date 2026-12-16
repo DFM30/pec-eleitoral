@@ -1,0 +1,13 @@
+export const methods=['A01','A02','A03','A04','A06','A07','A08','B01','B02','B03','B04','B05','B06'];
+export function allocate(parties,seats,method='B01',barrier=0){
+ if(!methods.includes(method)||!Number.isSafeInteger(seats)||seats<1||seats>10000||!Number.isFinite(barrier)||barrier<0||barrier>100)throw Error('Configuração inválida');
+ if(parties.some(p=>!Number.isSafeInteger(p.votes)||p.votes<0)||new Set(parties.map(p=>p.id)).size!==parties.length)throw Error('Votos ou IDs inválidos');
+ const total=parties.reduce((s,p)=>s+p.votes,0);if(!Number.isSafeInteger(total))throw Error('Total excessivo');
+ const a=parties.map(p=>({...p,seats:0})); const eligible=a.filter(p=>p.votes>0&&p.votes/total*100>=barrier);if(!eligible.length)return a;
+ const ranked=[...eligible].sort((x,y)=>y.votes-x.votes||x.id.localeCompare(y.id));
+ if(method.startsWith('A')){if(['A01','A02','A03','A04'].includes(method)&&seats!==1)throw Error('Método exige uma vaga');if(['A02','A03','A04'].includes(method)&&ranked[0].votes/total<=(method==='A04'?2/3:0.5))return a; if(ranked[0].votes===ranked[1]?.votes&&seats===1)return a; for(const p of ranked.slice(0,seats))p.seats=1;return a;}
+ if(['B04','B05','B06'].includes(method)){const t=eligible.reduce((s,p)=>s+p.votes,0);const q=method==='B04'?t/seats:method==='B05'?Math.floor(t/(seats+1))+1:t/(seats+2);for(const p of eligible)p.seats=Math.floor(p.votes/q);let left=seats-eligible.reduce((s,p)=>s+p.seats,0);if(left<0)throw Error('Quota excede vagas; escolha outro método');const r=[...eligible].sort((x,y)=>(y.votes-y.seats*q)-(x.votes-x.seats*q)||x.id.localeCompare(y.id));for(let i=0;i<left;i++)r[i%r.length].seats++;return a;}
+ const divisor=p=>method==='B01'?p.seats+1:method==='B03'&&!p.seats?1.4:2*p.seats+1;
+ for(let i=0;i<seats;i++){let best=ranked[0];for(const p of ranked)if(p.votes/divisor(p)>best.votes/divisor(best))best=p;best.seats++;}return a;
+}
+export function accept(e,b){if(!b||b.type!=='PEC-BU'||b.version!==1||b.electionId!==e.id||!e.urns.some(u=>u.id===b.urnId)||e.reports.some(r=>r.urnId===b.urnId))throw Error('Boletim incompatível, não autorizado ou duplicado');if(!Array.isArray(b.results)||b.results.length!==e.contests.length)throw Error('Disputas incompletas');for(const c of e.contests){const r=b.results.filter(r=>r.contestId===c.id);if(r.length!==1||!Array.isArray(r[0].votes)||r[0].votes.length!==c.parties.length)throw Error('Resultado inválido');const ids=new Set();for(const v of r[0].votes){if(!c.parties.some(p=>p.id===v.id)||ids.has(v.id)||!Number.isSafeInteger(v.votes)||v.votes<0||v.votes>1000000000)throw Error('Voto inválido');ids.add(v.id);}}return {...e,reports:[...e.reports,b]};}
